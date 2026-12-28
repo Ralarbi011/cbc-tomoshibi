@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tomoshibi</title>
+<meta name="description" content="Japan's nine million empty houses, turned into the buffer that keeps bears out of its villages." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+/* Tomoshibi — a night valley that lights up, then a washi-paper dossier.
+   Single committed visual world: lantern light in a dark mountain valley. */
+:root{
+  --night:#070b11;
+  --night-2:#101925;
+  --ink:#0a0d12;
+  --lantern:#ffc27a;
+  --lantern-soft:#f7b06a;
+  --washi:#f4efe3;
+  --washi-2:#e8e0ce;
+  --sumi:#211d18;
+  --sumi-soft:#5c544a;
+  --pine:#2f4a3c;
+  --blood:#b4442f;
+  --line:rgba(244,239,227,0.14);
+  --font-display:"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+  --font-body:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--night);
+  color:#e7e2d8;
+  font-family:var(--font-body);
+  font-size:17px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.narrow{max-width:660px}
+
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;line-height:1.25}
+h2{font-size:clamp(26px,3.6vw,38px);letter-spacing:.01em}
+h3{font-size:clamp(19px,2.2vw,23px)}
+p{margin:0 0 1em}
+a{color:var(--lantern);text-underline-offset:3px}
+
+.eyebrow{
+  font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--lantern-soft);font-weight:700;margin:0 0 14px;
+}
+.lede{font-size:clamp(18px,2.2vw,21px);color:#cfc8bb}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:54px 0 0}
+.kanji{
+  font-family:var(--font-display);font-size:clamp(64px,13vw,124px);
+  line-height:.9;color:var(--lantern);margin:0 0 6px;
+  text-shadow:0 0 44px rgba(255,194,122,.45);
+}
+.hero h1{font-size:clamp(34px,6vw,62px);letter-spacing:.14em;margin:0 0 16px;font-weight:500}
+.hero .lede{max-width:34ch}
+.credit{margin-top:22px;font-size:13px;color:#8d8678;letter-spacing:.04em}
+
+/* ---------- the valley ---------- */
+.stage{margin:34px 0 0;position:relative}
+canvas#valley{
+  display:block;width:100%;height:min(58vh,430px);
+  background:linear-gradient(#070b11 0%, #0d141e 55%, #121a16 100%);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  cursor:pointer;touch-action:manipulation;
+}
+.stage-bar{
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+  padding:14px 0 0;
+}
+.btn{
+  font-family:var(--font-body);font-size:14px;font-weight:700;letter-spacing:.03em;
+  padding:10px 18px;border-radius:2px;cursor:pointer;
+  background:var(--lantern);color:#2a1a0a;border:1px solid var(--lantern);
+}
+.btn:hover{background:#ffd49a}
+.btn.ghost{background:transparent;color:#cfc8bb;border-color:var(--line)}
+.btn.ghost:hover{background:rgba(244,239,227,.07);color:#fff}
+.btn:focus-visible,canvas#valley:focus-visible{outline:2px solid var(--lantern);outline-offset:3px}
+.status{
+  font-size:14.5px;color:#b9b2a4;margin-left:auto;text-align:right;
+  font-variant-numeric:tabular-nums;min-height:1.5em;
+}
+.status strong{color:var(--lantern);font-weight:700}
+.status.alarm strong{color:var(--blood)}
+.hint{font-size:12.5px;color:#7e776a;margin:8px 0 0}
+
+.voices{
+  list-style:none;margin:18px 0 0;padding:0;
+  display:flex;flex-wrap:wrap;gap:7px;min-height:30px;
+}
+.voices li{
+  font-size:12.5px;color:#d8cfbd;background:rgba(255,194,122,.09);
+  border:1px solid rgba(255,194,122,.22);border-radius:2px;padding:4px 10px;
+}
+
+/* ---------- dark sections ---------- */
+.dark-sec{padding:70px 0 10px}
+.pull{
+  font-family:var(--font-display);font-size:clamp(21px,3vw,28px);
+  line-height:1.5;color:#efe8db;border-left:2px solid var(--lantern);
+  padding-left:22px;margin:0 0 10px;
+}
+
+.stats{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:1px;background:var(--line);margin:34px 0 0;border:1px solid var(--line);
+}
+.stat{background:#0b1016;padding:20px 18px}
+.stat b{
+  display:block;font-family:var(--font-display);font-size:clamp(28px,4.6vw,40px);
+  color:var(--lantern);line-height:1;font-variant-numeric:tabular-nums;
+}
+.stat span{display:block;font-size:13.5px;color:#b9b2a4;margin-top:9px;line-height:1.45}
+.stat em{display:block;font-size:11.5px;color:#7e776a;font-style:normal;margin-top:7px}
+
+/* ---------- washi dossier ---------- */
+.paper{
+  background:var(--washi);color:var(--sumi);margin-top:72px;
+  padding:64px 0 70px;
+  background-image:radial-gradient(rgba(33,29,24,.045) 1px, transparent 1px);
+  background-size:4px 4px;
+}
+.paper h2{color:var(--sumi)}
+.paper .eyebrow{color:#8a6b3f}
+.paper p{color:#3c362e}
+.paper a{color:#9a4a2c}
+.paper .lede{color:#4a4238}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:30px;margin:36px 0 0}
+.col h3{color:var(--sumi);margin-bottom:9px}
+.col .num{
+  font-family:var(--font-display);font-size:13px;color:#9a4a2c;
+  letter-spacing:.14em;display:block;margin-bottom:8px;
+}
+.col p{font-size:15.5px;margin-bottom:0}
+
+.tried{margin:34px 0 0;border-top:1px solid rgba(33,29,24,.17)}
+.tried-row{
+  display:grid;grid-template-columns:minmax(150px,1fr) 2fr;gap:8px 28px;
+  padding:20px 0;border-bottom:1px solid rgba(33,29,24,.17);
+}
+.tried-row h3{font-size:18px}
+.tried-row p{font-size:15px;margin:0;color:#4a4238}
+.tried-row p + p{margin-top:8px}
+.verdict{color:#9a4a2c;font-weight:700;font-size:13px;letter-spacing:.02em}
+
+.ladder{display:grid;gap:14px;margin:30px 0 0;counter-reset:rung}
+.rung{
+  display:grid;grid-template-columns:44px 1fr;gap:18px;align-items:start;
+  background:rgba(255,255,255,.5);border:1px solid rgba(33,29,24,.14);padding:18px 20px;
+}
+.rung-n{
+  font-family:var(--font-display);font-size:26px;color:#9a4a2c;line-height:1;
+}
+.rung h3{font-size:17px;margin-bottom:5px}
+.rung p{font-size:15px;margin:0;color:#4a4238}
+
+.caveat{
+  background:rgba(154,74,44,.07);border-left:3px solid #9a4a2c;
+  padding:22px 24px;margin:34px 0 0;
+}
+.caveat h3{font-size:17px;margin-bottom:9px;color:#7d3a22}
+.caveat p{font-size:15.5px;margin-bottom:.8em}
+.caveat p:last-child{margin-bottom:0}
+
+.sources{margin:30px 0 0;padding:0;list-style:none;font-size:14px}
+.sources li{padding:11px 0;border-bottom:1px solid rgba(33,29,24,.14);color:#4a4238}
+.sources b{color:var(--sumi);font-weight:700}
+.sources span{display:block;color:#6b6358;font-size:13px;margin-top:3px}
+
+footer{padding:40px 0 60px;font-size:13px;color:#7e776a;text-align:center}
+
+@media (max-width:620px){
+  body{font-size:16px}
+  .tried-row{grid-template-columns:1fr;gap:6px}
+  .status{margin-left:0;text-align:left;width:100%}
+  .dark-sec{padding:52px 0 6px}
+  .paper{padding:48px 0 54px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Claude Builders Club · UG · Challenge 2</p>
+    <p class="kanji" aria-hidden="true">灯</p>
+    <h1>TOMOSHIBI</h1>
+    <p class="lede">Japan's nine million empty houses, turned into the buffer that keeps bears out of its villages.</p>
+    <p class="credit">A lamp, a speaker and a sensor in every abandoned home — so a valley with one resident still sounds like a valley with forty.</p>
+  </div>
+
+  <div class="stage">
+    <canvas id="valley" tabindex="0" role="img"
+      aria-label="A dark mountain valley with thirteen houses, one of them lit, and a bear coming down through the treeline."></canvas>
+    <div class="wrap">
+      <div class="stage-bar">
+        <button class="btn" id="wake" type="button">Wake the village</button>
+        <button class="btn ghost" id="reset" type="button">Let it go dark</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+      <p class="hint">Tap the houses to light them one by one. An illustration of the idea, not a simulation of bear behaviour.</p>
+      <ul class="voices" id="voices" aria-label="Sounds coming from the lit houses"></ul>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="dark-sec">
+  <div class="wrap narrow">
+    <p class="pull">In the year to March 2026, bears injured or killed 238 people in Japan. Thirteen of them died. Both are the worst figures since the records began.</p>
+    <p class="credit" style="margin-bottom:26px">Fiscal 2025, April 2025 to March 2026 · 2026 environment white paper</p>
+    <p>Most accounts of those attacks begin the same way. The bear came down into a village where almost nobody lives any more.</p>
+  </div>
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b>238</b><span>people injured or killed by bears</span><em>Record. Fiscal 2025.</em></div>
+      <div class="stat"><b>13</b><span>of them died</span><em>Record. Ministry of the Environment.</em></div>
+      <div class="stat"><b>50,776</b><span>Asian black bear sightings</span><em>About 2.5× the 20,513 a year earlier.</em></div>
+      <div class="stat"><b>14,601</b><span>bears captured and killed</span><em>Record cull, nearly triple the year before.</em></div>
+      <div class="stat"><b>9.0m</b><span>vacant homes in Japan</span><em>13.8% of all dwellings, October 2023.</em></div>
+    </div>
+  </div>
+</section>
+
+<section class="paper">
+  <div class="wrap">
+    <p class="eyebrow">Part one</p>
+    <h2>Why it keeps happening</h2>
+    <p class="lede narrow" style="margin-top:14px">Three things have to line up for a bear to end up in someone's garden. In rural Japan, all three now do, every autumn.</p>
+
+    <div class="cols">
+      <div class="col">
+        <span class="num">ONE</span>
+        <h3>The mountain runs out</h3>
+        <p>Bears need tree nuts to put on fat before hibernation. Beech trees only crop heavily about once every five years, and oak wilt disease has killed an estimated 70% of konara oaks in Niigata. In a bad year the forest is empty and the bear walks downhill.</p>
+      </div>
+      <div class="col">
+        <span class="num">TWO</span>
+        <h3>The buffer is gone</h3>
+        <p>Villages were once ringed by <i>satoyama</i>: open, worked woodland that stood between the houses and the wild forest. As mountain villages aged and emptied, that woodland stopped being managed. Dense growth now reaches the back gardens and gives a bear cover the whole way down.</p>
+      </div>
+      <div class="col">
+        <span class="num">THREE</span>
+        <h3>The empty houses feed them</h3>
+        <p>Waiting at the bottom is fruit nobody picks — persimmon, chestnut, walnut — standing in the gardens of houses whose owners died or moved away. And a bear that learns to eat in a village does not leave. Young bears that learn to forage around settlements often make their homes there.</p>
+      </div>
+    </div>
+
+    <p class="eyebrow" style="margin-top:62px">Part two</p>
+    <h2>What Japan has already tried</h2>
+    <p class="lede narrow" style="margin-top:14px">This is a wealthy, technical country that has thrown real effort at the problem. Here is why it is still losing.</p>
+
+    <div class="tried">
+      <div class="tried-row">
+        <h3>Kill more bears</h3>
+        <div>
+          <p>14,601 bears were killed in fiscal 2025, a record, and nearly three times the previous year. Niigata alone culled more than a thousand between 2006 and 2010.</p>
+          <p><span class="verdict">Why it falls short.</span> The surge came back anyway. Bear numbers grow 15–16% a year, and the cull plans were built on population estimates that were too low.</p>
+        </div>
+      </div>
+      <div class="tried-row">
+        <h3>Send hunters</h3>
+        <div>
+          <p>Licensed hunters are the backbone of the response, and the government has started paying them as public servants.</p>
+          <p><span class="verdict">Why it falls short.</span> There are only about 200,000 left and most are over 60. They are already asked to take some 680,000 boar and deer a year.</p>
+        </div>
+      </div>
+      <div class="tried-row">
+        <h3>Frighten them with machines</h3>
+        <div>
+          <p>The Monster Wolf, from around $4,000, howls and plays more than fifty recorded sounds — human voices among them — audible up to a kilometre. Shirakawa-go has installed ten Kuma Sonic high-frequency emitters.</p>
+          <p><span class="verdict">Why it falls short.</span> No independent evidence yet that either reduces attacks. Kuma Sonic's effect is still being studied, and Shirakawa-go's own bear sightings rose from 35 to 137 in a year. Each is one box in one field: a bear can learn where it stands.</p>
+        </div>
+      </div>
+      <div class="tried-row">
+        <h3>Cut the attractions</h3>
+        <div>
+          <p>Villages fell the persimmon and chestnut trees and clear a thirty-metre buffer along the mountain edge by hand. Of everything on this list, it is the measure experts most agree on.</p>
+          <p><span class="verdict">Why it falls short.</span> It needs residents. A hamlet of nine pensioners cannot clear a buffer, pick every tree and watch the treeline as well.</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="lede narrow" style="margin-top:34px"><b>The thread running through all of it: every existing answer asks for people.</b> And people are exactly what these valleys have run out of.</p>
+  </div>
+</section>
+
+<section class="dark-sec" style="padding-top:78px">
+  <div class="wrap narrow">
+    <p class="eyebrow">The idea</p>
+    <h2>Stop trying to frighten the bear. Give the village back the look of being lived in.</h2>
+    <p class="lede" style="margin-top:18px">Every empty house gets one small solar box: a lamp behind the paper screen, a speaker, a motion sensor and a low-power radio link to its neighbours.</p>
+    <p>At dusk the houses start behaving like homes. A light goes on upstairs. A radio plays for twenty minutes and stops. Someone slides a door. Two neighbours talk over a fence. None of it on a schedule, none of it the same twice, and never twice from the same place.</p>
+    <p class="pull" style="margin:30px 0">The voices are recordings of the families who used to live in those houses, given by the children and grandchildren who moved to the cities. The valley is kept awake by the people who left it.</p>
+    <p>Japan has nine million empty houses and treats every one of them as a liability. Tomoshibi treats them as the only infrastructure that is already standing exactly where the problem is.</p>
+  </div>
+</section>
+
+<section class="paper">
+  <div class="wrap">
+    <p class="eyebrow">Part three</p>
+    <h2>Why this could work where the rest failed</h2>
+
+    <div class="cols" style="margin-top:34px">
+      <div class="col">
+        <span class="num">EVIDENCE</span>
+        <h3>Bears fear our voices more than our machines</h3>
+        <p>In a 2026 <i>Current Biology</i> study at Héen Latinee Experimental Forest in Alaska, black and brown bears were almost <b>ten times</b> more likely to flee recorded human conversation than a control sound of seabird calls — and only twice as likely to flee engine noise. Human speech is the strongest deterrent signal anyone has measured.</p>
+      </div>
+      <div class="col">
+        <span class="num">DESIGN</span>
+        <h3>There is no box to learn</h3>
+        <p>A robot wolf is a single object in a single field. A bear can learn where it stands and walk around it. In Tomoshibi the whole settlement is the device: forty sources, no fixed origin, and a pattern generated fresh each night rather than played from a loop.</p>
+      </div>
+      <div class="col">
+        <span class="num">FIT</span>
+        <h3>It rebuilds the buffer without the labour</h3>
+        <p>The measure wildlife researchers keep recommending is a buffer zone around settlements. Tomoshibi builds that buffer out of the houses that are already there, maintained by software instead of by residents who have gone.</p>
+      </div>
+      <div class="col">
+        <span class="num">INVERSION</span>
+        <h3>The emptiest places become the strongest</h3>
+        <p>Today, the more a village empties the more exposed it becomes. Under Tomoshibi the empty houses <i>are</i> the defence — so the thinnest, oldest, most abandoned hamlets end up with the densest cover. The problem becomes the supply.</p>
+      </div>
+    </div>
+
+    <p class="eyebrow" style="margin-top:62px">How it behaves</p>
+    <h2>Three rungs, so the bluff is not always a bluff</h2>
+
+    <div class="ladder">
+      <div class="rung">
+        <div class="rung-n">一</div>
+        <div>
+          <h3>Dusk to dawn — occupancy</h3>
+          <p>Houses behave like homes. Lamps, radios, doors, footsteps and conversation, generated rather than looped, distributed across the whole settlement. Cost per night: a few watts of stored sun.</p>
+        </div>
+      </div>
+      <div class="rung">
+        <div class="rung-n">二</div>
+        <div>
+          <h3>On approach — attention</h3>
+          <p>A sensor picks up an animal at the treeline. The houses nearest to it wake in sequence, as though someone inside had noticed and come to the window. The valley appears to react to that specific bear.</p>
+        </div>
+      </div>
+      <div class="rung">
+        <div class="rung-n">三</div>
+        <div>
+          <h3>On persistence — consequence</h3>
+          <p>If it keeps coming, the valley brightens hard, dogs sound, and the municipal wildlife team and the nearest licensed hunters get a location and a timestamp. Occupancy is the filter; the scarce humans are spent only on the bears that ignore it.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="caveat">
+      <h3>Where this idea is weakest, stated plainly</h3>
+      <p><b>Habituation.</b> A threat that never carries a consequence eventually stops working, and that is the standing criticism of every scare device Japan has deployed. Tomoshibi's answers are that the pattern is generated rather than cycled, so there is no loop to learn, and that rung three gives a minority of approaches a real outcome. It reduces the problem; it does not abolish it.</p>
+      <p><b>The study was a warning, not a recipe.</b> The Alaskan researchers measured fear of humans as ecological <i>damage</i>: frightened bears ate less salmon and fed at night, so the forest received fewer nutrients. Tomoshibi deliberately takes that harm and confines it to a thin band around inhabited gardens, and leaves the mountain quiet. That trade is the whole design, and it should be argued honestly rather than hidden.</p>
+      <p><b>It is not a population plan.</b> Tomoshibi keeps bears and people apart. It does nothing about oak wilt, failed beech crops or an under-counted bear population, and it should be built alongside those, not instead of them.</p>
+    </div>
+
+    <p class="eyebrow" style="margin-top:62px">Research</p>
+    <h2>Sources</h2>
+    <p class="lede narrow" style="margin-top:14px">Every figure on this page traces to one of these. Where sources disagreed, the disagreement is noted.</p>
+    <ul class="sources">
+      <li><b>Casualties, sightings, cull.</b> <a href="https://www.nationthailand.com/news/world/40067088">Japan flags record bear casualties as public safety threat deepens</a>, Jiji Press, 5 June 2026, reporting the 2026 environment white paper · <a href="https://biz.heraldcorp.com/article/10856224">Japan killed 14,000 bears after 13 people died in record attacks</a>, Herald Business, 29 August 2026, citing the Ministry of the Environment.
+        <span>The two differ on sightings: the white paper gives "over 50,000" for all bears; the Herald gives 50,776 for Asian black bears alone. The Herald also prints both 14,601 and "about 14,000" without reconciling them.</span></li>
+      <li><b>Causes, culling history, hunters, buffer zones.</b> Yamamoto Maki, <a href="https://www.nippon.com/en/in-depth/d01186/">Understanding and Dealing with Japan's Bear Crisis</a>, nippon.com, 4 December 2025.
+        <span>Source of the nut shortage as primary driver, oak wilt figures, satoyama as historical buffer, Niigata cull numbers, the 15–16% growth rate, the ~200,000 ageing hunters, and young bears settling in villages.</span></li>
+      <li><b>Bears fleeing human voices.</b> Philip J. Manlick et al., <i>Fear of humans disrupts trophic interactions that underpin animal-mediated ecosystem functions</i>, Current Biology, 2026. <a href="https://doi.org/10.1016/j.cub.2026.04.063">doi:10.1016/j.cub.2026.04.063</a> · summarised by <a href="https://phys.org/news/2026-07-human-noise-alaska-predators-night.html">phys.org</a>, 14 July 2026.
+        <span>Motion-triggered speakers and cameras at salmon streams near Juneau, Alaska. Species observed included black bears, brown bears, bald eagles and ravens. The publisher blocks automated access, so the abstract wording was confirmed through two independent summaries rather than read directly.</span></li>
+      <li><b>Vacant homes.</b> <a href="https://nippon.com/en/japan-data/h01987">Number of Vacant Homes in Japan Reaches Record 9 Million</a>, nippon.com, 20 May 2024, from the Ministry of Internal Affairs and Communications housing survey, 1 October 2023.
+        <span>9.0 million vacant of 65.0 million dwellings (13.8%); 3.9 million of those are abandoned rather than for sale, rent or holiday use.</span></li>
+      <li><b>Existing deterrents.</b> <a href="https://www.cbsnews.com/news/monster-wolf-robots-scare-bears-japan/">"Monster wolf" robots in high demand</a>, CBS/AFP, 13 May 2026 · <a href="https://e3.eurekalert.org/news-releases/1125928">Protecting a World Heritage village from bears</a>, Okayama University of Science, 27 April 2026.
+        <span>Monster Wolf: Ohta Seiki, from ~$4,000, 50+ sounds including human voices, audible to 1 km; effectiveness claims are the manufacturer's own. Kuma Sonic: ten units at five sites in Shirakawa-go, 100–300 m range, effectiveness under study; the village also felled fruit trees and cleared a 30 m buffer.</span></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">灯 · Tomoshibi · Challenge 2, Solve What Japan Can't</div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var cv = document.getElementById('valley');
+  var ctx = cv.getContext('2d');
+  var statusEl = document.getElementById('status');
+  var voicesEl = document.getElementById('voices');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var W = 0, H = 0, S = 1;
+  var THRESHOLD = 7;           // lit houses needed before the bear turns
+  var bear = { t: 0, dir: 1, turned: false, arrived: false };
+
+  // fx/fy are fractions of the canvas; voice is what that house gives off.
+  var HOUSES = [
+    { fx:0.062, fy:0.905, s:1.00, home:true,  voice:'Haru\u2019s kitchen light' },
+    { fx:0.128, fy:0.862, s:0.90, voice:'A radio, turned down low' },
+    { fx:0.192, fy:0.912, s:1.02, voice:'Someone sliding the back door shut' },
+    { fx:0.252, fy:0.855, s:0.84, voice:'Two women talking over the fence' },
+    { fx:0.312, fy:0.902, s:0.96, voice:'Footsteps on gravel' },
+    { fx:0.368, fy:0.848, s:0.80, voice:'A rice cooker chime' },
+    { fx:0.425, fy:0.895, s:0.92, voice:'A dog, three houses down' },
+    { fx:0.482, fy:0.842, s:0.76, voice:'The evening news, upstairs' },
+    { fx:0.538, fy:0.888, s:0.88, voice:'Bath water running' },
+    { fx:0.592, fy:0.838, s:0.72, voice:'A bicycle bell in the lane' },
+    { fx:0.645, fy:0.882, s:0.84, voice:'An old man clearing his throat' },
+    { fx:0.695, fy:0.834, s:0.70, voice:'A boy counting to ten' },
+    { fx:0.745, fy:0.876, s:0.78, voice:'Plates in a sink' }
+  ];
+  var stars = [];
+  for (var i = 0; i < 70; i++) {
+    stars.push({ x: Math.random(), y: Math.random() * 0.42, r: Math.random() * 1.1 + 0.3, a: Math.random() * 0.6 + 0.2 });
+  }
+  var motes = [];
+  for (var m = 0; m < 34; m++) {
+    motes.push({ x: Math.random(), y: Math.random(), sp: Math.random() * 0.00022 + 0.00008, d: Math.random() * 0.4 + 0.2 });
+  }
+
+  function reset(all) {
+    HOUSES.forEach(function (h) { h.lit = !!h.home; });
+    bear.t = 0; bear.dir = 1; bear.turned = false; bear.arrived = false;
+    if (all !== false) { renderVoices(); }
+  }
+
+  function litCount() {
+    var n = 0;
+    HOUSES.forEach(function (h) { if (h.lit) n++; });
+    return n;
+  }
+
+  function renderVoices() {
+    voicesEl.innerHTML = '';
+    HOUSES.forEach(function (h) {
+      if (!h.lit) return;
+      var li = document.createElement('li');
+      li.textContent = h.voice;
+      voicesEl.appendChild(li);
+    });
+  }
+
+  function setStatus() {
+    var n = litCount();
+    var alarm = false, txt;
+    if (bear.arrived) {
+      txt = 'The bear reached the gardens. <strong>' + n + ' of 13</strong> houses were awake.';
+      alarm = true;
+    } else if (bear.turned) {
+      txt = '<strong>' + n + ' of 13</strong> awake. The valley reads as occupied — the bear turned back at the treeline.';
+    } else {
+      txt = '<strong>' + n + ' of 13</strong> houses awake. The bear is still coming down.';
+    }
+    statusEl.innerHTML = txt;
+    statusEl.className = 'status' + (alarm ? ' alarm' : '');
+  }
+
+  function resize() {
+    var r = cv.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    S = Math.max(0.55, Math.min(W / 1100, 1.25));
+    draw();
+  }
+
+  function ridge(yBase, amp, freq, phase, fill) {
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (var x = 0; x <= W; x += 6) {
+      var t = x / W;
+      var y = yBase * H
+        - Math.sin(t * Math.PI * freq + phase) * amp * H
+        - Math.sin(t * Math.PI * freq * 2.7 + phase * 1.7) * amp * H * 0.33;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+
+  function drawHouse(h) {
+    var w = 46 * h.s * S, bh = 23 * h.s * S, rh = 29 * h.s * S;
+    var x = h.fx * W, y = h.fy * H;
+
+    if (h.lit) {
+      var g = ctx.createRadialGradient(x, y - bh * 0.7, 0, x, y - bh * 0.7, w * 2.6);
+      g.addColorStop(0, 'rgba(255,186,110,0.30)');
+      g.addColorStop(0.45, 'rgba(255,170,95,0.10)');
+      g.addColorStop(1, 'rgba(255,170,95,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y - bh * 0.7, w * 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = h.lit ? '#241a15' : '#161d26';
+    ctx.fillRect(x - w / 2, y - bh, w, bh);
+
+    ctx.beginPath();
+    ctx.moveTo(x - w / 2 - 5 * S, y - bh);
+    ctx.lineTo(x, y - bh - rh);
+    ctx.lineTo(x + w / 2 + 5 * S, y - bh);
+    ctx.closePath();
+    ctx.fillStyle = h.lit ? '#2e2117' : '#1e2733';
+    ctx.fill();
+
+    if (!h.lit) {
+      ctx.strokeStyle = 'rgba(255,194,122,0.13)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    if (h.lit) {
+      var ww = w * 0.22, wh = bh * 0.42;
+      ctx.fillStyle = '#ffc98a';
+      ctx.fillRect(x - w * 0.29, y - bh * 0.78, ww, wh);
+      ctx.fillRect(x + w * 0.07, y - bh * 0.78, ww, wh);
+      ctx.fillStyle = 'rgba(255,201,138,0.5)';
+      ctx.fillRect(x - w * 0.11, y - bh - rh * 0.52, w * 0.22, rh * 0.2);
+    }
+  }
+
+  function drawForest() {
+    // the dark edge of the mountain forest, on the right, where the bear comes from
+    ctx.fillStyle = '#060a0c';
+    var baseY = H * 0.945;
+    for (var i = 0; i < 16; i++) {
+      var fx = W * (0.80 + i * 0.019) + (i % 3) * 7 * S;
+      var ht = (54 + ((i * 37) % 46)) * S;
+      var wd = (17 + ((i * 23) % 11)) * S;
+      var by = baseY - ((i % 4) * 7 * S);
+      ctx.beginPath();
+      ctx.moveTo(fx, by - ht);
+      ctx.lineTo(fx + wd, by);
+      ctx.lineTo(fx - wd, by);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  function bearPos() {
+    // walks out of the right-hand treeline and down toward the houses
+    var x0 = W * 0.945, x1 = W * 0.72;
+    var y0 = H * 0.80, y1 = H * 0.955;
+    return { x: x0 + (x1 - x0) * bear.t, y: y0 + (y1 - y0) * bear.t };
+  }
+
+  function drawBear() {
+    var p = bearPos();
+    var s = (0.85 + bear.t * 0.75) * S;
+    var d = bear.dir;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.scale(d, 1);
+
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.beginPath();
+    ctx.ellipse(0, 2 * s, 24 * s, 4.5 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // one solid silhouette: fill only, with a soft outer rim so it reads against the dark
+    ctx.fillStyle = '#171e28';
+    ctx.shadowColor = 'rgba(0,0,0,0.75)';
+    ctx.shadowBlur = 7 * s;
+
+    // ears first, so the head overlaps them
+    ctx.beginPath();
+    ctx.arc(-24 * s, -28 * s, 3.5 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(-14.5 * s, -27 * s, 3.5 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    // legs
+    ctx.fillRect(-15 * s, -7 * s, 5.5 * s, 10 * s);
+    ctx.fillRect(8 * s, -7 * s, 5.5 * s, 10 * s);
+
+    // body with a shoulder hump rising toward the head
+    ctx.beginPath();
+    ctx.moveTo(16 * s, -6 * s);
+    ctx.quadraticCurveTo(17 * s, -17 * s, 6 * s, -20 * s);
+    ctx.quadraticCurveTo(-2 * s, -25 * s, -11 * s, -19 * s);
+    ctx.quadraticCurveTo(-19 * s, -15 * s, -18 * s, -6 * s);
+    ctx.quadraticCurveTo(-2 * s, -1 * s, 16 * s, -6 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    // head and snout
+    ctx.beginPath();
+    ctx.ellipse(-19.5 * s, -21 * s, 8.8 * s, 7.6 * s, -0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(-27.5 * s, -18 * s, 5 * s, 3.6 * s, -0.12, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.restore();
+  }
+
+  function draw() {
+    if (!W) return;
+    ctx.clearRect(0, 0, W, H);
+
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#060a10');
+    sky.addColorStop(0.5, '#0d141f');
+    sky.addColorStop(1, '#111a16');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    stars.forEach(function (st) {
+      ctx.globalAlpha = st.a;
+      ctx.fillStyle = '#dfe7f2';
+      ctx.beginPath();
+      ctx.arc(st.x * W, st.y * H, st.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = 'rgba(226,232,240,0.80)';
+    ctx.beginPath();
+    ctx.arc(W * 0.17, H * 0.17, 13 * S, 0, Math.PI * 2);
+    ctx.fill();
+
+    ridge(0.74, 0.20, 1.5, 0.6, '#0b1119');
+    ridge(0.80, 0.14, 2.3, 2.1, '#0a0f16');
+    ridge(0.86, 0.085, 3.4, 4.0, '#080c12');
+
+    ctx.fillStyle = '#0b100c';
+    ctx.fillRect(0, H * 0.925, W, H * 0.075);
+
+    drawForest();
+    HOUSES.forEach(drawHouse);
+    drawBear();
+
+    motes.forEach(function (mo) {
+      ctx.globalAlpha = mo.d * 0.4;
+      ctx.fillStyle = '#cdd6e2';
+      ctx.fillRect(mo.x * W, mo.y * H, 1.4, 1.4);
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  var last = 0;
+  function tick(now) {
+    var dt = Math.min(48, now - (last || now));
+    last = now;
+
+    if (!bear.arrived) {
+      var enough = litCount() >= THRESHOLD;
+      if (enough && !bear.turned && bear.t > 0.02) {
+        bear.turned = true;
+        bear.dir = -1;
+        setStatus();
+      }
+      if (bear.turned) {
+        bear.t -= dt * 0.00022;
+        if (bear.t <= 0) { bear.t = 0; }
+      } else if (!enough) {
+        bear.t += dt * 0.000075;
+        if (bear.t >= 1) {
+          bear.t = 1;
+          bear.arrived = true;
+          setStatus();
+        }
+      }
+    }
+
+    motes.forEach(function (mo) {
+      mo.y += mo.sp * dt;
+      mo.x += mo.sp * dt * 0.35;
+      if (mo.y > 1) { mo.y = 0; mo.x = Math.random(); }
+      if (mo.x > 1) { mo.x = 0; }
+    });
+
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  function hitHouse(cx, cy) {
+    var best = null, bestD = Infinity;
+    HOUSES.forEach(function (h) {
+      var x = h.fx * W, y = h.fy * H - 20 * h.s * S;
+      var d = Math.pow(cx - x, 2) + Math.pow(cy - y, 2);
+      if (d < bestD) { bestD = d; best = h; }
+    });
+    var reach = Math.pow(46 * S, 2);
+    return bestD <= reach ? best : null;
+  }
+
+  cv.addEventListener('click', function (e) {
+    var r = cv.getBoundingClientRect();
+    var h = hitHouse(e.clientX - r.left, e.clientY - r.top);
+    if (h && !h.lit) {
+      h.lit = true;
+      renderVoices();
+      setStatus();
+    }
+    draw();
+  });
+
+  cv.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      var next = null;
+      HOUSES.forEach(function (h) { if (!next && !h.lit) next = h; });
+      if (next) { next.lit = true; renderVoices(); setStatus(); draw(); }
+    }
+  });
+
+  document.getElementById('wake').addEventListener('click', function () {
+    HOUSES.forEach(function (h) { h.lit = true; });
+    renderVoices();
+    setStatus();
+    draw();
+  });
+
+  document.getElementById('reset').addEventListener('click', function () {
+    reset();
+    setStatus();
+    draw();
+  });
+
+  window.addEventListener('resize', resize);
+  reset();
+  setStatus();
+  resize();
+
+  if (reduce) { draw(); } else { requestAnimationFrame(tick); }
+})();
+</script>
+</body>
+</html>
