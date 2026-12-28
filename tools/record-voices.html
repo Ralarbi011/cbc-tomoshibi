@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Record the village voices</title>
+<style>
+:root{
+  --night:#0b1016; --panel:#121a24; --line:rgba(244,239,227,.14);
+  --lantern:#ffc27a; --text:#e7e2d8; --muted:#9a9384; --rec:#d1483a; --ok:#6fae7e;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--night);color:var(--text);
+  font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;padding:0 0 70px;
+}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px}
+header{padding:44px 0 10px}
+h1{font-size:28px;margin:0 0 10px;letter-spacing:.02em}
+p{margin:0 0 12px;color:#cfc8bb}
+.muted{color:var(--muted);font-size:14px}
+.bar{
+  position:sticky;top:0;background:rgba(11,16,22,.95);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);padding:14px 0;z-index:5;margin-bottom:22px;
+}
+.bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+button{
+  font:inherit;font-size:14px;font-weight:700;padding:9px 16px;border-radius:2px;
+  cursor:pointer;background:var(--lantern);color:#2a1a0a;border:1px solid var(--lantern);
+}
+button.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+button.ghost:hover{background:rgba(244,239,227,.08)}
+button[disabled]{opacity:.4;cursor:not-allowed}
+button.rec{background:var(--rec);border-color:var(--rec);color:#fff}
+button:focus-visible{outline:2px solid var(--lantern);outline-offset:3px}
+.count{margin-left:auto;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.row{
+  display:grid;grid-template-columns:38px 1fr auto;gap:16px;align-items:start;
+  background:var(--panel);border:1px solid var(--line);padding:16px 18px;margin-bottom:10px;
+}
+.row.done{border-color:rgba(111,174,126,.5)}
+.n{font-size:13px;color:var(--muted);padding-top:4px;font-variant-numeric:tabular-nums}
+.label{font-weight:700;font-size:15px;margin-bottom:4px}
+.say{color:var(--lantern);font-size:14.5px}
+.say em{color:var(--muted);font-style:normal}
+.file{font-size:12px;color:var(--muted);margin-top:6px;font-family:ui-monospace,monospace}
+.acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+audio{height:34px;max-width:190px}
+.tick{color:var(--ok);font-weight:700;font-size:13px}
+.err{background:rgba(209,72,58,.12);border:1px solid rgba(209,72,58,.5);padding:14px 16px;margin:0 0 18px}
+ol{padding-left:20px;color:#cfc8bb}
+li{margin-bottom:6px}
+@media (max-width:620px){
+  .row{grid-template-columns:30px 1fr;gap:10px}
+  .acts{grid-column:1/-1;justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <h1>Record the village voices</h1>
+  <p>Thirteen short clips, one per house. Each should be <b>2 to 5 seconds</b>. Speak quietly and normally, as if someone outside happened to hear you through a window.</p>
+  <ol class="muted">
+    <li>Press <b>Record</b>, say the line, press <b>Stop</b>. The file downloads itself.</li>
+    <li>Re-record any you dislike — it overwrites the download.</li>
+    <li>When all thirteen are done, move them from your Downloads folder into the project's <code>audio/</code> folder.</li>
+  </ol>
+  <p class="muted">Nothing is uploaded. Recording happens entirely in this browser tab.</p>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <button id="mic" type="button">Enable microphone</button>
+    <button id="redownload" class="ghost" type="button" disabled>Download all again</button>
+    <span class="count" id="count">0 of 13 recorded</span>
+  </div>
+</div>
+
+<main class="wrap" id="list"></main>
+
+<script>
+(function(){
+  "use strict";
+
+  var LINES = [
+    { label:"Haru\u2019s kitchen light",            say:"Hum a few bars of something, softly, as if cooking.", kind:"wordless" },
+    { label:"A radio, turned down low",            say:"\u201C\u2026and that\u2019s the forecast for the valley tonight \u2014 clear, and cold again by morning.\u201D" },
+    { label:"Someone sliding the back door shut",  say:"\u201CRight then.\u201D  <em>A small grunt of effort, then quiet.</em>" },
+    { label:"Two women talking over the fence",    say:"\u201C\u2026so I told him, the plums are early this year. He wouldn\u2019t have it.\u201D" },
+    { label:"Footsteps on gravel",                 say:"Walk on the spot on a hard floor, eight or nine steps, going away.", kind:"wordless" },
+    { label:"A rice cooker chime",                 say:"A two-note hum \u2014 \u201Cmm-mmm\u201D \u2014 then a satisfied \u201Cah.\u201D", kind:"wordless" },
+    { label:"A dog, three houses down",            say:"Two or three distant barks. Keep them soft and far away.", kind:"wordless" },
+    { label:"The evening news, upstairs",          say:"\u201COur top story this evening: the cold front moving in across the north.\u201D" },
+    { label:"Bath water running",                  say:"A long sigh, as if sinking into hot water. Run a tap if you have one nearby.", kind:"wordless" },
+    { label:"A bicycle bell in the lane",          say:"\u201CEvening!\u201D  <em>Called out brightly, in passing.</em>" },
+    { label:"An old man clearing his throat",      say:"Clear your throat twice, then a long tired breath out.", kind:"wordless" },
+    { label:"A boy counting to ten",               say:"\u201COne, two, three, four, five, six, seven, eight, nine, ten.\u201D  <em>Quick, like a game.</em>" },
+    { label:"Plates in a sink",                    say:"Hum absently while clattering something. Dishes, cutlery, anything.", kind:"wordless" }
+  ];
+
+  var list = document.getElementById('list');
+  var micBtn = document.getElementById('mic');
+  var again = document.getElementById('redownload');
+  var countEl = document.getElementById('count');
+  var stream = null, mime = '', ext = 'webm';
+  var blobs = {};
+
+  function pad(i){ return (i < 9 ? '0' : '') + (i + 1); }
+
+  function pickMime(){
+    var want = ['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
+    for (var i = 0; i < want.length; i++){
+      if (window.MediaRecorder && MediaRecorder.isTypeSupported(want[i])) {
+        mime = want[i];
+        ext = want[i].indexOf('mp4') > -1 ? 'm4a' : (want[i].indexOf('ogg') > -1 ? 'ogg' : 'webm');
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function save(i){
+    var b = blobs[i];
+    if (!b) return;
+    var url = URL.createObjectURL(b);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'v' + pad(i) + '.' + ext;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+
+  function updateCount(){
+    var n = Object.keys(blobs).length;
+    countEl.textContent = n + ' of ' + LINES.length + ' recorded';
+    again.disabled = n === 0;
+  }
+
+  LINES.forEach(function(line, i){
+    var row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML =
+      '<div class="n">' + pad(i) + '</div>' +
+      '<div><div class="label">' + line.label + '</div>' +
+      '<div class="say">' + line.say + '</div>' +
+      '<div class="file">audio/v' + pad(i) + '.<span data-ext>webm</span></div></div>' +
+      '<div class="acts">' +
+        '<button type="button" data-act="rec" disabled>Record</button>' +
+        '<span class="tick" hidden>saved</span>' +
+      '</div>';
+    list.appendChild(row);
+
+    var btn = row.querySelector('[data-act="rec"]');
+    var tick = row.querySelector('.tick');
+    var rec = null, chunks = [];
+
+    btn.addEventListener('click', function(){
+      if (rec && rec.state === 'recording') { rec.stop(); return; }
+      chunks = [];
+      rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      rec.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = function(){
+        var b = new Blob(chunks, { type: mime || 'audio/webm' });
+        blobs[i] = b;
+        row.classList.add('done');
+        tick.hidden = false;
+        var old = row.querySelector('audio');
+        if (old) old.remove();
+        var au = document.createElement('audio');
+        au.controls = true; au.src = URL.createObjectURL(b);
+        row.querySelector('.acts').insertBefore(au, tick);
+        btn.textContent = 'Re-record';
+        btn.classList.remove('rec');
+        save(i);
+        updateCount();
+      };
+      rec.start();
+      btn.textContent = 'Stop';
+      btn.classList.add('rec');
+    });
+  });
+
+  micBtn.addEventListener('click', function(){
+    if (!navigator.mediaDevices || !window.MediaRecorder || !pickMime()) {
+      var e = document.createElement('div');
+      e.className = 'err';
+      e.textContent = 'This browser cannot record audio. Try Chrome, Edge or Firefox, and open this page over http:// or file:// rather than from a preview pane.';
+      list.parentNode.insertBefore(e, list);
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+      .then(function(s){
+        stream = s;
+        micBtn.textContent = 'Microphone ready';
+        micBtn.disabled = true;
+        Array.prototype.forEach.call(document.querySelectorAll('[data-act="rec"]'), function(b){ b.disabled = false; });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-ext]'), function(s2){ s2.textContent = ext; });
+      })
+      .catch(function(){
+        var e2 = document.createElement('div');
+        e2.className = 'err';
+        e2.textContent = 'Microphone access was refused. Allow it in the browser address bar, then press the button again.';
+        list.parentNode.insertBefore(e2, list);
+        micBtn.disabled = false;
+      });
+  });
+
+  again.addEventListener('click', function(){
+    Object.keys(blobs).forEach(function(k, idx){
+      setTimeout(function(){ save(parseInt(k, 10)); }, idx * 350);
+    });
+  });
+
+  updateCount();
+})();
+</script>
+</body>
+</html>

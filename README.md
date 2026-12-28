@@ -8,6 +8,15 @@ Entry for Challenge 2, "Solve What Japan Can't" — Claude Builders Club, Univer
 
 An interactive page: a night valley you light house by house, then the research behind it.
 
+## Voices
+
+The thirteen houses can each play a short recording. Record them with
+`tools/record-voices.html` (Chrome, Edge or Firefox), then drop the files into
+`audio/` as `v01`-`v13`. See `audio/README.md`.
+
+Clips are optional: a house without one stays silent, and with no clips at all
+the sound button hides itself.
+
 ## Backup recording
 
 If the interactive page will not load, `demo.mp4` (41s) is a screen recording of the same thing:

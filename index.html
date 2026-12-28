@@ -210,10 +210,12 @@ footer{padding:40px 0 60px;font-size:13px;color:#7e776a;text-align:center}
       <div class="stage-bar">
         <button class="btn" id="wake" type="button">Wake the village</button>
         <button class="btn ghost" id="reset" type="button">Let it go dark</button>
+        <button class="btn ghost" id="sound" type="button" aria-pressed="false">Sound off</button>
         <p class="status" id="status" role="status" aria-live="polite"></p>
       </div>
       <p class="hint">Tap the houses to light them one by one. An illustration of the idea, not a simulation of bear behaviour.</p>
       <ul class="voices" id="voices" aria-label="Sounds coming from the lit houses"></ul>
+      <p class="hint" id="voice-note" hidden>Voices on this prototype are stand-ins, recorded by the entrant. In the real system they would be the families who left these houses.</p>
     </div>
   </div>
 </header>
@@ -434,6 +436,61 @@ footer{padding:40px 0 60px;font-size:13px;color:#7e776a;text-align:center}
   for (var m = 0; m < 34; m++) {
     motes.push({ x: Math.random(), y: Math.random(), sp: Math.random() * 0.00022 + 0.00008, d: Math.random() * 0.4 + 0.2 });
   }
+
+  // ---- voices -------------------------------------------------------
+  // Each house looks for audio/vNN.<ext>. Missing files are simply silent,
+  // so the page behaves identically whether or not the clips are present.
+  var SOUND = false;
+  var EXTS = ['webm', 'mp3', 'm4a', 'ogg', 'wav'];
+  var clipCache = {};
+  var soundBtn = document.getElementById('sound');
+  var voiceNote = document.getElementById('voice-note');
+
+  function loadClip(i, cb) {
+    if (Object.prototype.hasOwnProperty.call(clipCache, i)) { cb(clipCache[i]); return; }
+    var n = 0;
+    var name = 'audio/v' + (i + 1 < 10 ? '0' : '') + (i + 1) + '.';
+    (function attempt() {
+      if (n >= EXTS.length) { clipCache[i] = null; cb(null); return; }
+      var a = new Audio(name + EXTS[n++]);
+      a.preload = 'auto';
+      a.addEventListener('canplaythrough', function () {
+        if (!Object.prototype.hasOwnProperty.call(clipCache, i)) { clipCache[i] = a; cb(a); }
+      }, { once: true });
+      a.addEventListener('error', attempt, { once: true });
+    })();
+  }
+
+  function speak(i, delay) {
+    if (!SOUND) return;
+    loadClip(i, function (a) {
+      if (!a) return;
+      setTimeout(function () {
+        try { a.currentTime = 0; a.volume = 0.85; a.play().catch(function () {}); } catch (e) {}
+      }, delay || 0);
+    });
+  }
+
+  function anyClipsExist(cb) {
+    // probe the first two houses so the note only appears when audio is really there
+    var checked = 0, found = false;
+    [0, 1].forEach(function (i) {
+      loadClip(i, function (a) {
+        if (a) found = true;
+        if (++checked === 2) cb(found);
+      });
+    });
+  }
+
+  soundBtn.addEventListener('click', function () {
+    SOUND = !SOUND;
+    soundBtn.textContent = SOUND ? 'Sound on' : 'Sound off';
+    soundBtn.setAttribute('aria-pressed', SOUND ? 'true' : 'false');
+    if (SOUND) {
+      var d = 0;
+      HOUSES.forEach(function (h, i) { if (h.lit) { speak(i, d); d += 260; } });
+    }
+  });
 
   function reset(all) {
     HOUSES.forEach(function (h) { h.lit = !!h.home; });
@@ -714,6 +771,7 @@ footer{padding:40px 0 60px;font-size:13px;color:#7e776a;text-align:center}
     var h = hitHouse(e.clientX - r.left, e.clientY - r.top);
     if (h && !h.lit) {
       h.lit = true;
+      speak(HOUSES.indexOf(h), 0);
       renderVoices();
       setStatus();
     }
@@ -725,12 +783,20 @@ footer{padding:40px 0 60px;font-size:13px;color:#7e776a;text-align:center}
       e.preventDefault();
       var next = null;
       HOUSES.forEach(function (h) { if (!next && !h.lit) next = h; });
-      if (next) { next.lit = true; renderVoices(); setStatus(); draw(); }
+      if (next) {
+        next.lit = true;
+        speak(HOUSES.indexOf(next), 0);
+        renderVoices(); setStatus(); draw();
+      }
     }
   });
 
   document.getElementById('wake').addEventListener('click', function () {
-    HOUSES.forEach(function (h) { h.lit = true; });
+    var d = 0;
+    HOUSES.forEach(function (h, i) {
+      if (!h.lit) { speak(i, d); d += 300; }
+      h.lit = true;
+    });
     renderVoices();
     setStatus();
     draw();
@@ -746,6 +812,9 @@ footer{padding:40px 0 60px;font-size:13px;color:#7e776a;text-align:center}
   reset();
   setStatus();
   resize();
+  anyClipsExist(function (found) {
+    if (found) { voiceNote.hidden = false; } else { soundBtn.hidden = true; }
+  });
 
   if (reduce) { draw(); } else { requestAnimationFrame(tick); }
 })();
