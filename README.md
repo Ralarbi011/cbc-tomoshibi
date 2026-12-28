@@ -8,6 +8,11 @@ Entry for Challenge 2, "Solve What Japan Can't" — Claude Builders Club, Univer
 
 An interactive page: a night valley you light house by house, then the research behind it.
 
+## Backup recording
+
+If the interactive page will not load, `demo.mp4` (41s) is a screen recording of the same thing:
+https://ralarbi011.github.io/cbc-tomoshibi/demo.mp4
+
 ## Running it
 
 Static, no build step and no dependencies. Open `index.html`, or serve the folder:
